@@ -23,7 +23,7 @@ from pathlib import Path
 
 from hashing import hash_name
 
-SUBJECT = "algebre"
+SUBJECT = "bdd"  # slug of the subject to import marks for, must exist in the Subject table
 TEST_TYPE = "midterm"  # midterm, final or lab
 TEST_TYPES = ("midterm", "final", "lab")
 
@@ -31,7 +31,7 @@ HERE = Path(__file__).resolve().parent
 PRIVATE_DIR = HERE / "private"
 ROOT = HERE.parent
 DB_PATH = ROOT / "gl2stats.db"
-MARKS_PATH = PRIVATE_DIR / "marks.json"
+MARKS_PATH = PRIVATE_DIR / "marksBDD.json"
 STUDENTS_PATH = PRIVATE_DIR / "students.json"
 
 
