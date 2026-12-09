@@ -23,7 +23,7 @@ from pathlib import Path
 
 from hashing import hash_name
 
-SUBJECT = "bdd"  # slug of the subject to import marks for, must exist in the Subject table
+SUBJECT = "tx"  # slug of the subject to import marks for, must exist in the Subject table
 TEST_TYPE = "midterm"  # midterm, final or lab
 TEST_TYPES = ("midterm", "final", "lab")
 
@@ -31,9 +31,10 @@ HERE = Path(__file__).resolve().parent
 PRIVATE_DIR = HERE / "private"
 ROOT = HERE.parent
 DB_PATH = ROOT / "gl2stats.db"
-MARKS_PATH = PRIVATE_DIR / "marksBDD.json"
+MARKS_PATH = PRIVATE_DIR / "marksTX.json"
 STUDENTS_PATH = PRIVATE_DIR / "students.json"
 
+NUMBER_OF_ISSUES = 0
 
 def norm(text):
     """Accent-free uppercase with single spaces, for comparing names."""
@@ -48,6 +49,7 @@ def load_json(path):
 
 
 def import_marks():
+    global NUMBER_OF_ISSUES
     if TEST_TYPE not in TEST_TYPES:
         sys.exit(f"FATAL ERROR: unknown TEST_TYPE '{TEST_TYPE}'. Use one of: {', '.join(TEST_TYPES)}.")
 
@@ -101,8 +103,11 @@ def import_marks():
         for student_id, mark in marks.items():
             if mark is None:
                 connection.execute(
-                    f"UPDATE Mark SET {TEST_TYPE} = NULL WHERE student_id = ? AND subject_slug = ?",
-                    (student_id, SUBJECT),
+                    f"""
+                    INSERT INTO Mark (student_id, subject_slug, {TEST_TYPE}) VALUES (?, ?, ?)
+                    ON CONFLICT(student_id, subject_slug) DO UPDATE SET {TEST_TYPE} = excluded.{TEST_TYPE}
+                    """,
+                    (student_id, SUBJECT, 0.0),
                 )
             else:
                 connection.execute(
